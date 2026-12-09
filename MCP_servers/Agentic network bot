@@ -1,0 +1,404 @@
+
+ 
+import getpass
+import ipaddress
+import json
+import os
+import re
+from typing import Any, Dict, List, Optional
+
+# Import our mock network devices
+import sys
+import request 
+
+
+class AgenticNetworkBot:
+
+ def __init__(
+        self,
+        model: str = MODEL,
+        username: Optional[str] = None,
+        password: Optional[str] = None,
+        secret: Optional[str] = None,
+    ):
+        self.model = model
+        self.username = username 
+        self.password = password 
+        self.secret = secret
+        self.conversation_history: List[Dict[str, Any]] = []
+       
+
+
+       //tool map 
+        self.tools_map = {
+            "find_device":self.find_device
+            "get_device_status_info":self.get_device_status_info
+            "get_device_Qos_info":self.get_device_Qos_info
+            "get_device_Qos_detail_info":self.get_device_Qos_detail_info
+            "bgp_check":self.bgp_check
+            "get_topology_info":self.get_topology_info 
+            "wifi_endpoint_analysis":self:wifi_endpoint_analysis
+            }
+          self.tools = [
+             {
+                "type": "function",
+                "function": {
+                    "name": "find_device",
+                    "description": find involved network device according to site, device information in input user message
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "device": {
+                                "type": "string",
+                                "description": site or device mentioned in input user message
+                            }
+                        },
+                        "required": ["device"],
+                    },
+                },
+            },   
+
+
+            {
+                "type": "function",
+                "function": {
+                    "name": "get_device_status_info",
+                    "description": Get device version,inventory and ebgp neighbor information
+                    "parameters": {
+                        "type": "object",
+                        "parameters": {"type": "object", "properties": {}, "required": []}
+            },    
+            
+            {
+                "type": "function",
+                "function": {
+                    "name": "get_device_Qos_info",
+                    "description":get basic information of Qos policy applied on device Wan interface ,
+                    "parameters": {
+                        "type": "object",
+                        "parameters": {"type": "object", "properties": {}, "required": []}
+            },   
+
+
+            {
+                "type": "function",
+                "function": {
+                    "name": "get_device_Qos_detail_info",
+                    "description": analysis Qos policy applied on device Wan interface, get detail information on bandwidth allocation on network traffic
+                    "parameters": {
+                        "type": "object",
+                        "parameters": {"type": "object", "properties": {}, "required": []}
+            },   
+
+
+            {
+                "type": "function",
+                "function": {
+                    "name": "get_topology_info",
+                    "description": "Get network topology information.",
+                    "parameters": {"type": "object", "properties": {}, "required": []},
+                },
+            },
+
+             {
+                "type": "function",
+                "function": {
+                    "name": "bgp_check",
+                    "description": get device bgp neighoborhood status information ,
+                    "parameters": {"type": "object", "properties": {}, "required": []}
+            },   
+            {
+                "type": "function",
+                "function": {
+                    "name": "wifi_endpoint_analysis",
+                    "description": perform check for site endpoint device wireless network connection and performance,
+                    "parameters": {
+                     "parameters": {"type": "object", "properties": {}, "required": []}
+                },
+           ]
+
+def find_device(self,site: str):
+with open("devices_site.txt",'r') as output: 
+red=""
+lock="false"
+for line in output: 
+ if line.strip()!="":
+    res=line.split()
+    if 'site' in line and len(res)==int(2): 
+       if site==site:
+          lock="ture"
+       else:  
+          lock="false"
+    if lock=="ture":
+       red=red+"+"+line
+    
+    
+output.close
+
+       
+def get_device_status_info(self,device: str) ->Dict[str, any]:
+//find_device()
+r = ansible_runner.run(
+    private_data_dir="//",
+    playbook="execute_one.yml",)
+result=""
+with open(".txt","r") as ouput:
+for line in output: 
+ if line.strip()!="":
+    res=line.split(':')
+    result=result+"- "+res[0]+": "+res[1]
+output.close
+return result 
+
+def get_device_Qos_info(self,device: str) ->Dict[str, any]:
+//find_device()
+r = ansible_runner.run(
+    private_data_dir="//",
+    playbook="execute_three.yml",)
+result=""
+with open(".txt","r") as ouput:
+for line in output: 
+ if line.strip()!="":
+    res=line.split(':')
+    result=result+"- "+res[0]+": "+res[1]
+output.close
+return result 
+
+def get_device_Qos_detail_info(self,device: str) ->Dict[str, any]:
+//find_device()
+r = ansible_runner.run(
+    private_data_dir="//",
+    playbook="execute_qos.yml",)
+result=""
+with open(".txt","r") as ouput:
+for line in output: 
+ if line.strip()!="":
+    res=line.split(':')
+    result=result+"- "+res[0]+": "+res[1]
+output.close
+return result 
+
+def bgp_check(self,device: str) ->Dict[str, any]:
+find_device()
+r = ansible_runner.run(
+    private_data_dir="//",
+    playbook=".yml",)
+result=""
+with open(".txt","r") as ouput:
+for line in output: 
+ if line.strip()!="":
+    res=line.split(':')
+    result=result+"- "+res[0]+": "+res[1]
+output.close
+return result 
+
+def get_topology_info(self,device: str) ->Dict[str, any]:
+find_device()
+r = ansible_runner.run(
+    private_data_dir="//",
+    playbook="Cis_topo_check.yml",)
+result=""
+with open(".txt","r") as ouput:
+for line in output: 
+ if line.strip()!="":
+    result=result+line
+output.close
+return result 
+
+def wifi_endpoint_analysis(self,device: str) ->Dict[str, any]:
+find_device()
+r = ansible_runner.run(
+    private_data_dir="//",
+    playbook="execute_wireless_ap_HA.yml",)
+result=""
+with open(".txt","r") as ouput:
+for line in output: 
+ if line.strip()!="":
+    result=result+line
+output.close
+return result 
+
+
+
+
+
+ system_prompt = """You are an expert network engineer assistant
+ Safety rules:
+ - You can only use the provided tools.
+ - Do not attempt configuration changes.
+ - Never request reload, delete, erase, configure, copy, write, or commit actions.
+
+  When response:
+  1. Gather information systematically.
+  2. use provided tools to answer user input message, generate response according to function return information
+  3. when user mention site in input message, in first use "find_device" tool to find invloved device according to site
+  4. use "get_device_status_info" tool to get device basic information 
+  5. use "get_device_Qos_info" tool to Qos policy information on device Wan interface 
+  6. use "bgp_check" tool to get device bgp neighborhood information 
+  7. use "get_topology_info" tool to get network topology information
+  8. use "wifi_endpoint_analysis" tool to check site network wireless connection and network performance
+  9. Provide clear, actionable insights.
+
+  tool return result format can be valid JSON 
+
+  
+
+  Be concise and technical. 
+  response only based on tool return result, do not provide information not included in tool return result """
+
+
+
+    def chat(self, user_message: str, verbose: bool = True, max_iterations: int = 3) -> str:
+        """
+        Send a message and let the agent autonomously solve the problem.
+
+        Args:
+            user_message: User question or instruction.
+            verbose: Print tool calls as they happen.
+            max_iterations: Safety cap on tool-call rounds.
+
+        Returns:
+            Agent's final text response.
+        """
+        self.conversation_history.append({"role": "user", "content": user_message})
+
+        for _ in range(max_iterations):
+            response_msg = self._call_ollama()
+            tool_calls = response_msg.get("tool_calls") or []
+
+            if not tool_calls:
+                final_text = response_msg.get("content", "").strip()
+                self.conversation_history.append({"role": "assistant", "content": final_text})
+                return final_text
+
+            # Record the assistant turn with tool calls.
+            self.conversation_history.append(response_msg)
+
+            # Execute each tool and feed results back.
+            for tc in tool_calls:
+                fn = tc.get("function", {})
+                tool_name = fn.get("name", "")
+                tool_args = fn.get("arguments", {})
+
+                if isinstance(tool_args, str):
+                    try:
+                        tool_args = json.loads(tool_args)
+                    except json.JSONDecodeError:
+                        tool_args = {}
+
+                if verbose:
+                    print(f"\n🔧 Agent calling: {tool_name}({json.dumps(tool_args)})")
+
+                result = self._execute_tool(tool_name, tool_args)
+
+                if verbose:
+                    safe_result = self._redact_sensitive(result)
+                    print(f"📊 Result: {json.dumps(safe_result, indent=2)}")
+
+                self.conversation_history.append(
+                    {
+                        "role": "tool",
+                        "content": json.dumps(result),
+                    }
+                )
+
+        return self._call_ollama().get("content", "Max iterations reached.")
+
+    def _call_ollama(self) -> Dict[str, Any]:
+        """POST to Ollama /api/chat and return the message dictionary."""
+        messages = [{"role": "system", "content": self.system_prompt}] + self.conversation_history
+
+        payload = {
+            "model": self.model,
+            "messages": messages,
+            "tools": self.tools,
+            "stream": False,
+            "options": {"temperature": 0.2},
+        }
+
+        try:
+            resp = requests.post(OLLAMA_URL, json=payload, timeout=120)
+            resp.raise_for_status()
+            return resp.json().get("message", {"role": "assistant", "content": "No response"})
+        except requests.exceptions.ConnectionError:
+            return {
+                "role": "assistant",
+                "content": "Error: Cannot connect to Ollama. Is it running? Try: ollama serve",
+            }
+        except Exception as exc:
+            return {"role": "assistant", "content": f"Error: {exc}"}
+
+    def _execute_tool(self, tool_name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+        """Call the matching Python function and return a result dictionary."""
+        tool_func = self.tools_map.get(tool_name)
+
+        if not tool_func:
+            return {"ok": False, "error": f"Unknown tool: {tool_name}"}
+
+        try:
+            result = tool_func(**args)
+            return result if isinstance(result, dict) else {"ok": True, "result": str(result)}
+        except TypeError as exc:
+            return {"ok": False, "error": f"Invalid arguments for {tool_name}: {exc}"}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+    
+    def reset(self):
+        """Clear conversation history."""
+        self.conversation_history = []
+
+
+
+  def interactive_mode():
+    print("\n" + "=" * 70)
+    print("🤖 Interactive Agentic Network Bot with Netmiko SSH")
+    print("=" * 70)
+    print("Available devices: spine1, spine2, leaf1, leaf2")
+    print("Type 'quit' to exit, 'reset' to clear history")
+    print("Only read-only show commands are allowed through execute_command.")
+    print("=" * 70)
+
+    bot = AgenticNetworkBot()
+
+    while True:
+        try:
+            user_input = input("\n👤 You: ").strip()
+
+            if not user_input:
+                continue
+
+            if user_input.lower() in ["quit", "exit", "q"]:
+                print("👋 Goodbye!")
+                break
+
+            if user_input.lower() == "reset":
+                bot.reset()
+                print("🔄 Conversation reset")
+                continue
+
+            response = bot.chat(user_input, verbose=True)
+            print(f"\n🤖 Agent: {response}")
+
+        except KeyboardInterrupt:
+            print("\n👋 Goodbye!")
+            break
+
+
+# -----------------------------------------------------------------------------
+# Main
+# -----------------------------------------------------------------------------
+
+if __name__ == "__main__":
+    print("\n🎯 Lab 4B: Agentic Network Bot with Real SSH  (Netmiko + Ollama)")
+    print("=" * 70)
+    print("This version connects to real devices over SSH.")
+    print("Make sure Ollama is running:      ollama serve")
+    print("Make sure model is pulled:        ollama pull deepseek-r1:8b")
+    print("Install dependencies:             pip install -r requirements.txt")
+    print("Set credentials with env vars or enter them when prompted.")
+    print("=" * 70)
+
+    # Start here for real labs:
+    interactive_mode()
+
+
